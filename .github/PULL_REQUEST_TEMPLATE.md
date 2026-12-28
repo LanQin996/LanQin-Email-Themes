@@ -28,6 +28,6 @@
 
 ## 维护者处理 / Maintainers only
 
-由市场仓管理员或受委派维护者在 Reviewers 中请求独立人工审核。勾选清单、CI 通过或合并不代表批准上架。请在正式 Review 和后续评论中记录审核提交、核验结论、发布序号及验收结果。
+由 LanQin996 在 PR 中审核并记录对应提交。勾选清单、CI 通过或合并不代表上架。请在 Review 或评论中记录核验结论、发布序号及验收结果。
 
-A market administrator or delegated maintainer requests independent human review. Checkboxes, green CI and merging do not publish a listing. Record the reviewed commit, findings, release sequence and post-release verification in the formal review and follow-up comments.
+LanQin996 reviews the exact commit. Neither checks nor merging publish a listing. Record the decision and verification results in the PR review or comments.

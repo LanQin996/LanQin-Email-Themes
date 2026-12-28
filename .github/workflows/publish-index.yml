@@ -1,4 +1,5 @@
 name: Publish reviewed catalog
+run-name: "${{ inputs.publish && 'Publish' || 'Dry run' }} catalog · ${{ github.sha }}"
 on:
   workflow_dispatch:
     inputs:
@@ -8,6 +9,10 @@ on:
         type: string
       bootstrap:
         description: First publication only (no prior market tags or stable release)
+        type: boolean
+        default: false
+      publish:
+        description: I reviewed this exact main commit. Sign and publish it (off = dry run).
         type: boolean
         default: false
 
@@ -21,7 +26,11 @@ env:
 
 jobs:
   prepare:
-    if: github.repository == 'LanQin996/LanQin-Email-Themes' && github.ref == 'refs/heads/main' && inputs.reviewed_commit == github.sha
+    if: >-
+      github.repository == 'LanQin996/LanQin-Email-Themes' &&
+      github.repository_id == '1514958121' && github.repository_owner_id == '88375967' &&
+      github.actor_id == github.repository_owner_id && github.triggering_actor == github.repository_owner &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -30,6 +39,16 @@ jobs:
       sequence: ${{ steps.build.outputs.sequence }}
       sha256: ${{ steps.build.outputs.sha256 }}
     steps:
+      - name: Require explicit review of this exact revision
+        env:
+          REVIEWED_COMMIT: ${{ inputs.reviewed_commit }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          test "$REVIEWED_COMMIT" = "$GITHUB_SHA" || { echo 'Review the current main commit first.'; exit 1; }
+          if [[ "$PUBLISH" == true && "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo 'Start a fresh manual dispatch to publish; reruns cannot sign or release.'
+            exit 1
+          fi
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
@@ -48,17 +67,32 @@ jobs:
         env:
           MARKET_READ_TOKEN: ${{ github.token }}
           BOOTSTRAP: ${{ inputs.bootstrap }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          test -n "$LANQIN_THEME_CATALOG_PUBLIC_KEY"
+          if [[ "$PUBLISH" == true || "$BOOTSTRAP" != true ]]; then
+            test -n "$LANQIN_THEME_CATALOG_PUBLIC_KEY" || { echo 'Missing trusted catalog public key.'; exit 1; }
+          fi
           args=()
           if [[ "$BOOTSTRAP" == true ]]; then args+=(--bootstrap); fi
           node scripts/market.mjs build --release "${args[@]}"
+      - name: Record reviewed catalog summary
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          {
+            echo "Reviewed commit: $GITHUB_SHA"
+            echo "Owner: $GITHUB_ACTOR"
+            echo "Publication requested: $PUBLISH"
+            node -e 'const c = require("./dist/index.json"); console.log("Sequence:", c.sequence, "Active:", c.items.length, "Revoked:", c.revoked.length)'
+            sha256sum dist/index.json
+          } >> "$GITHUB_STEP_SUMMARY"
 
   sign:
     needs: prepare
+    if: inputs.publish && github.run_attempt == '1' && github.triggering_actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Configure required independent reviewers, prevent self-review, main only.
+    # Owner-only manual review. Restrict this environment to the main branch.
     environment: market-signing
     permissions:
       contents: read
@@ -86,6 +120,7 @@ jobs:
 
   publish:
     needs: [prepare, sign]
+    if: inputs.publish && github.run_attempt == '1' && github.triggering_actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
