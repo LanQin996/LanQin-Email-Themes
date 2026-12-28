@@ -11,7 +11,7 @@
 1. 参考[主题开发指南](https://github.com/LanQin996/LanQin-Email/blob/main/docs/themes.md)，使用 SDK `1.0.0`，用合成数据测试声明支持的界面。
 2. 在自己的 GitHub 仓库发布带标签的 Release，上传签名主题 ZIP 和发布者公钥 `.pub`。上传完成后再导出对应的 `manifest.json`，确保指向最终附件。
 3. [首次投稿](https://github.com/LanQin996/LanQin-Email-Themes/issues/new?template=submit-theme.yml)、[提交更新](https://github.com/LanQin996/LanQin-Email-Themes/issues/new?template=update-theme.yml)，或直接提交 PR，新增 `community/<themeId>/<version>/manifest.json`。材料见[投稿清单](CONTRIBUTING.md)。
-4. 市场仓管理员或受委派的维护者受理投稿，建立或分派 PR，主动请求人工审核。**不会自动审核通过**：Issue、检查通过、PR 合并均不等于已上架。授权发布维护者另行签发市场索引。
+4. LanQin996 按版本审核源码及构建产物，记录决定。**不会自动批准上架**：校验通过、关闭 Issue 或合并 PR 都不会自动发布。只有维护者可手动签发，见[单人维护与发布](REVIEW_POLICY.md#仓库配置与复核命令)。
 
 新旧版本可并存，禁止替换已审核附件。[公开反馈普通问题](https://github.com/LanQin996/LanQin-Email-Themes/issues/new?template=report-theme.yml)；漏洞、密钥泄露或恶意包请走[私密报告流程](SECURITY.md)。
 

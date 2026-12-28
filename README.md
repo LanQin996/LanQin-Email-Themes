@@ -11,7 +11,7 @@ Start from [Use this template](https://github.com/LanQin996/LanQin-Email-Theme-S
 1. Start with the [React theme guide](https://github.com/LanQin996/LanQin-Email/blob/main/docs/themes.en.md) (SDK `1.0.0`). Test the surfaces you declare with synthetic data.
 2. Publish a tagged release with the signed theme ZIP and publisher `.pub`. Export the matching `manifest.json` **after** uploading the ZIP so it identifies the final asset.
 3. [Submit a theme](https://github.com/LanQin996/LanQin-Email-Themes/issues/new?template=submit-theme.yml), [submit an update](https://github.com/LanQin996/LanQin-Email-Themes/issues/new?template=update-theme.yml), or open a PR adding `community/<themeId>/<version>/manifest.json`. See the [submission checklist](CONTRIBUTING.md).
-4. A market repository administrator or delegated maintainer opens or triages the PR and requests human review. **No automatic approval:** an Issue, green checks and even a merged PR are not a published listing. An authorized release maintainer publishes the reviewed catalog separately.
+4. LanQin996 reviews each exact version and its build. **No automatic publication:** closing an issue, passing CI or merging a PR never signs a catalog. The owner runs the [release workflow](https://github.com/LanQin996/LanQin-Email-Themes/actions/workflows/publish-index.yml) manually; the default is a read-only dry run.
 
 New versions coexist with previous versions. Do not replace reviewed assets. [Report a non-sensitive problem](https://github.com/LanQin996/LanQin-Email-Themes/issues/new?template=report-theme.yml); use [private reporting](SECURITY.md) for vulnerabilities, compromised keys or malicious packages.
 

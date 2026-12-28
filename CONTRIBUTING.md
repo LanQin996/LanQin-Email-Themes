@@ -1,6 +1,6 @@
 # 投稿指南 / Contributing
 
-**One release, one manifest, one human review.** Publish your signed ZIP and public key in your own GitHub Release. Export the manifest after upload. Use the bilingual Issue forms below or add just `community/<themeId>/<version>/manifest.json` in a PR. Include reproducible build instructions and test evidence. Never submit private keys, credentials or real mail. A market maintainer must request review; checks never grant approval. See [review policy](REVIEW_POLICY.md) and [security reporting](SECURITY.md).
+**One release, one manifest, one human review.** Publish your signed ZIP and public key in your own GitHub Release. Export the manifest after upload. Use the bilingual Issue forms below or add just `community/<themeId>/<version>/manifest.json` in a PR. Include reproducible build instructions and test evidence. Never submit private keys, credentials or real mail. LanQin996 performs the review; checks never grant approval. See [review policy](REVIEW_POLICY.md) and [security reporting](SECURITY.md).
 
 ## 选一种投稿方式
 
@@ -11,7 +11,7 @@
 | 熟悉 Git 的作者 | 从市场仓默认分支创建分支，按下方目录新增一份清单，提交 [PR](https://github.com/LanQin996/LanQin-Email-Themes/compare) 并填写模板。已有 Issue 则关联，不必重复投稿。 |
 | 普通故障、下架申请 | [报告问题](https://github.com/LanQin996/LanQin-Email-Themes/issues/new?template=report-theme.yml)。涉及安全、隐私或密钥的内容仅按 [SECURITY.md](SECURITY.md) 私下提交。 |
 
-市场维护者受理 Issue 后，请作者补齐材料或代为创建并关联收录 PR。**Issue 不会自动转换为可信条目。** 无论哪条路线，都由市场仓管理员或其委派的维护者在 PR 中请求独立人工审核，站点管理员、机器人和投稿人不能自行批准上架。
+市场维护者受理 Issue 后，请作者补齐材料或代为创建并关联收录 PR。**Issue 不会自动转换为可信条目。** 两条路线都由 LanQin996 逐版审核，在 PR 中记录结论；站点管理员、机器人和社区作者不能自行批准上架。
 
 ## 1. 准备可复现的发布版本
 
@@ -46,6 +46,6 @@ community/desk/1.1.0/manifest.json
 
 ## 3. 跟进审核和更新
 
-维护者会在 PR 记录待补材料、复现结果、要求修改或批准意见。审核通过并合并后，仍须由授权发布者签署和发布，再从最新正式 Release 验证条目。以发布后核验结果为准，不以 PR 状态为准。
+维护者会在 PR 记录待补材料、复现结果、要求修改或批准意见。审核通过并合并后，仍须由同一维护者手动签署和发布，再从最新正式 Release 验证条目。以发布后核验结果为准，不以 PR 状态为准。
 
 新版本新增目录，不覆盖已收录版本，不移动旧标签或替换原附件。同一主题的作者、仓库及签名公钥必须保持一致，普通更新不接受换钥或转让。如需变更，先联系维护者并提供独立的交接证明；可疑密钥变动立即转私密处理。需要撤销旧版时明确列出每个受影响内容 ID，保留原始清单；**新版上架、移除附件和删除清单都不能替代撤销**。

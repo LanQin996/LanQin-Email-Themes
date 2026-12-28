@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        请先阅读[投稿指南](https://github.com/LanQin996/LanQin-Email-Themes/blob/main/CONTRIBUTING.md)。这是公开表单，不要粘贴私钥、令牌、邮件或漏洞细节。市场维护者受理后在 PR 请求人工审核，**不会自动批准**。
-        Read the submission guide. This is public. No secrets, real mail or security disclosures. A maintainer requests human review on a PR; approval is never automatic.
+        请先阅读[投稿指南](https://github.com/LanQin996/LanQin-Email-Themes/blob/main/CONTRIBUTING.md)。这是公开表单，不要粘贴私钥、令牌、邮件或漏洞细节。由 LanQin996 在 PR 中人工审核，**不会自动批准**。
+        Read the submission guide. This is public. No secrets, real mail or security disclosures. LanQin996 reviews each PR; approval is never automatic.
   - type: input
     id: theme
     attributes:

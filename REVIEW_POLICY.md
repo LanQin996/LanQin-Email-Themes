@@ -1,18 +1,18 @@
 # 市场审核与发布规范 / Review policy
 
-**No automatic approval.** A repository administrator or delegated market maintainer requests independent human review on the PR. Review covers one exact version, build and commit. Merging is not publication. The release maintainer signs and verifies a separate stable release. Revocation targets content IDs, not names.
+**Single-maintainer mode.** LanQin996 reviews the exact version, source commit and release artifacts. Passing checks or merging never signs a catalog. Only the repository owner can request a fresh manual release of the reviewed main tip. Revocation targets content IDs, not names.
 
 ## 谁来处理
 
 | 角色 | 负责事项 |
 | --- | --- |
-| 投稿人 | 公布可重建源码、附件和验证材料，回应问题；不能审核自己的投稿。 |
-| 市场仓管理员或其委派的维护者 | 受理 Issue 或直接提交的 PR，排查重复、冒名和材料缺失；必要时代开 PR，在 GitHub PR 的 **Reviewers** 中请求非投稿人的授权审核者，并在 PR 留下分派记录。 |
-| 独立审核者 | 对当前 PR 提交和具体附件进行人工审核，在 GitHub **Review changes** 明确批准、要求修改或拒绝，留下非敏感证据。若管理员本人投稿，由另一名授权人员发起并独立复核。 |
-| 授权发布维护者 | 复核批准记录与最终内容，合并、准备和签发索引，核验发布结果并回填投稿记录。安全事件按 [应急流程](SECURITY.md) 处理。 |
+| 投稿人 | 提交可重建源码和验证材料，回应问题；提交或勾选清单不等于审核通过。 |
+| 市场维护者（LanQin996） | 受理 Issue 或 PR，逐版核对源码、公钥、产物、权限与自动检查，在 Review 或 PR 评论中记录决定和对应提交。 |
+| 签发人（同一维护者） | 合并后复核 main 的完整提交，手动发起预检；确认无误后再次手动触发正式签发。不需要第二个 GitHub 账号。 |
+| 应急处置 | 维护者可手动发起撤销、核验发布结果并回填记录。操作见[应急流程](SECURITY.md)。 |
 | 邮箱站点超级管理员 | 决定本站要信任的市场公钥、安装和开放范围；不能代表市场批准收录。 |
 
-审核流程：**待受理 → 待补材料或进入 PR → 请求人工审核 → 要求修改 / 拒绝 / 批准 → 合并待发布 → 签发 → 发布后核验**。这是人工操作规范，不表示已部署同名标签、机器人或分支规则。检查成功、点赞、Issue 关闭和 PR 合并均不能代替人工批准或正式发布。
+审核流程：**待受理 → 待补材料或进入 PR → 维护者人工审核 → 要求修改 / 拒绝 / 批准 → 合并待发布 → 签发 → 发布后核验**。这是人工操作规范，不表示已部署同名标签、机器人或分支规则。检查成功、点赞、Issue 关闭和 PR 合并均不能代替人工批准或正式发布。
 
 ## 审核一份投稿
 
@@ -20,7 +20,7 @@
 2. **锁定附件。** 以 `repo`、`tag` 和数字 `assetId` 核对同一 Release 中的 ZIP。比对原始 ZIP 摘要、发布者公钥、签名、内容 ID 和包内声明。核对三语名称、支持面和 SDK，拒绝不兼容、未知字段或来源不一致的记录。不要从任意下载 URL 或浮动分支取代固定附件。
 3. **人工阅读源码和构建链。** 审查依赖锁、构建脚本、外部请求、动态代码、遥测、DOM 与 CSS 隔离、权限和邮件/附件数据处理。确认没有削弱邮件沙箱、越权读取或未披露的数据传输。检查依赖安全公告并记录处置。原生 React 主题不是安全沙箱。
 4. **隔离复建与测试。** 使用一次性环境、合成邮件、无生产网络或签名密钥的低权限账号。禁止把投稿代码带到有写权限或发布密钥的任务中。按记录的源码提交、锁文件和工具链重建，逐字节比对 `theme.mjs` 和 `theme.json`，再用发布者公钥核验原附件签名；无需作者私钥。无法解释的差异阻止上架。按[投稿测试清单](CONTRIBUTING.md)独立验证浏览器、权限、安装与回退，明确哪些测试使用模拟 API。
-5. **留下可审计结论。** 记录 PR 提交、`sourceCommit`、`id`、`assetId`、`sha256`、公钥核验方式、环境、测试证据、审核人及结论。至少一名非投稿人的授权审核者明确批准后才可合并。提交、附件、密钥、标签指向或内容发生变化，原批准失效，重新请求审核。无法核验、存在安全疑点或作者未解决要求时暂停或拒绝，不公开敏感细节。
+5. **留下可审计结论。** 记录 PR 提交、`sourceCommit`、`id`、`assetId`、`sha256`、公钥核验方式、环境、测试证据、审核人及结论。维护者明确批准且校验通过后才可合并。自己提交的维护 PR 以评论记录审核范围和结论，不要求 GitHub 自批。提交、附件、密钥、标签指向或内容发生变化，原批准失效，重新请求审核。无法核验、存在安全疑点或作者未解决要求时暂停或拒绝，不公开敏感细节。
 
 ## 索引契约
 
@@ -75,8 +75,11 @@ sha256  = lowerHex(SHA256(raw(ZIP)))
 ### 仓库配置与复核命令
 
 - 维护者使用 Node.js 24。执行 `node --test`、`node scripts/market.mjs validate` 校验当前目录及在架附件。仅检查本地官方归档时，可额外传入 `--host ../LanQin-Email`（主仓需含固定提交）。本地构建用 `node scripts/market.mjs build`；测试产物不可作为正式索引。
-- 保护 `main`，要求独立审核及通过校验后才能合并。为 `market-signing` 环境设置独立审核人、禁止自审、仅允许 main。另设仓库变量 `LANQIN_THEME_CATALOG_PUBLIC_KEY`（Base64 SPKI）及该环境的专用机密 `LANQIN_THEME_CATALOG_PRIVATE_KEY`（Ed25519 PKCS#8 PEM）。不要复用主题作者、测试或其他项目的密钥。未完成配置时不要发布。
-- 在 Actions → Publish reviewed catalog → Run workflow 选 `main`，填写已审核的完整 `reviewed_commit`，仅首次发布且无历史市场标签时选择 `bootstrap`。审核人确认提交及索引摘要后批准环境作业。工作流将生成 `market-<sequence>`，发布后使用公开地址复验。签发和验收步骤如下。
+- 保护 `main`：要求通过 PR 和 `validate` 状态检查，禁止强推和删除。单人模式无需第二名审核人。限制 `market-signing` 环境 **仅允许 main 分支**，不要允许所有分支或标签，不启用需要他人审批的规则。只有所审核的默认分支工作流可以接触签名密钥。
+- 首次发布前，使用审查过的干净工作区，在本地运行 `node scripts/market-key.mjs <仓库外的私有目录>/market.pem`。该目录必须已存在且仅本人可读（Windows 请先核对文件夹 ACL），不要放在共享目录、同步盘或其他仓库中。命令只显示公钥，不覆盖已有私钥。私钥为未加密的 Ed25519 PKCS#8 PEM，请离线加密备份。已有市场密钥时不要重复生成。
+- 将公钥等号右侧的完整值（保留末尾的 `=`）设为仓库 Actions 变量 `LANQIN_THEME_CATALOG_PUBLIC_KEY`，通过独立渠道向站点管理员提供相同公钥。将 PEM 全文只配置到 `market-signing` 的 Environment Secret `LANQIN_THEME_CATALOG_PRIVATE_KEY`，不可使用仓库级 Secret。不要把私钥发到聊天、Issue、PR、日志或工作流输入，不得与测试或主题作者共用。
+- [手动运行发布流程](https://github.com/LanQin996/LanQin-Email-Themes/actions/workflows/publish-index.yml)：选择 `main`，在 `reviewed_commit` 填入已审核的完整 40 位 SHA。没有历史发布或市场标签时才勾选 `bootstrap`。**默认不勾选 `publish`**：只执行测试与预检，首次预检不需要密钥，不签名、不创建标签或 Release。
+- 审核摘要和附件后，确认 main 未变，重新发起一次手动运行，填写相同 SHA 和首次发布选项，勾选 `publish` 才会签发并公开 `market-<sequence>`。每次运行的序号会重新计算，摘要按当次构建为准。正式发布不能通过 Re-run 触发；失败后先核查已存在的标签与发布，不要覆盖已发布的资源。
 
 1. 从已审核合并的提交准备索引，与上一份可信发布比较新增、保留、撤销及序号。核实没有夹带未经批准或失效的版本。签发前再次核对远端附件和授权记录。
 2. 在隔离的可信发布环境生成最终字节并签名。只对数据签名，不执行投稿脚本。发布前用独立信任根复验签名、大小、结构和撤销集合。验证错误公钥、变更字节、回滚序号和已撤销 ID 均会被拒绝。
