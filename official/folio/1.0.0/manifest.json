@@ -1,0 +1,25 @@
+{
+  "id": "zip-a06c33c667dba720a711051f4d384000f4153345",
+  "themeId": "folio",
+  "name": {
+    "zh-CN": "纸序",
+    "zh-TW": "紙序",
+    "en": "Folio"
+  },
+  "version": "1.0.0",
+  "surfaces": [
+    "front",
+    "admin"
+  ],
+  "author": "LanQin996",
+  "repo": "LanQin996/LanQin-Email",
+  "tag": "v1.6.0",
+  "assetId": 0,
+  "sha256": "af3ad1d47b47363f5f82caa52c5ebcfe4a76fb089cfd96043855adc69c6f9be0",
+  "publicKey": "MCowBQYDK2VwAyEAETziR1qZ5QceWrPca87KMndQ3ggFP9+tGD6r7yMAeOg=",
+  "license": "GPL-3.0-only",
+  "minSdk": "1.0.0",
+  "sourceCommit": "1d60eb47e20aac8a8238124dbda6332ec0b67cc8",
+  "changelog": "Initial release of Folio for mail and administration.",
+  "source": "official"
+}

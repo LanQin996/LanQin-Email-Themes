@@ -1,0 +1,49 @@
+name: "反馈或申请下架 / Report a theme"
+description: "仅限非敏感故障、元数据纠错和下架申请。 / Non-sensitive bugs, metadata corrections or removal requests only."
+title: "[Report] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这是公开表单。** 涉及恶意包、漏洞、密钥异常或个人数据时，请停止填写并按[安全指南](https://github.com/LanQin996/LanQin-Email-Themes/blob/main/SECURITY.md)私下报告。
+        **This form is public.** For malicious packages, vulnerabilities, key compromise or personal data, stop here and report privately using the security guide.
+  - type: dropdown
+    id: category
+    attributes:
+      label: "问题类型 / Category"
+      options:
+        - "显示或兼容性 / Rendering or compatibility"
+        - "下载或安装故障 / Download or installation"
+        - "信息、授权或归属纠错 / Metadata, license or attribution"
+        - "非安全原因下架或撤销申请 / Non-security removal or revocation request"
+        - "其他非敏感问题 / Other non-sensitive issue"
+    validations:
+      required: true
+  - type: textarea
+    id: affected
+    attributes:
+      label: "受影响版本 / Affected versions"
+      description: "列出主题 ID、具体版本、内容 ID、公开 Release 链接和已知索引序号。 / List theme ID, exact versions, content IDs, public release links and known catalog sequence."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "现象、影响与期望处理 / Impact and requested action"
+      description: "给出复现步骤、期望与实际结果。申请下架请说明原因、范围和可公开核实的依据。 / Give steps, expected and actual results. For removal, include reason, scope and public supporting evidence."
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "环境和可公开证据 / Environment and public evidence"
+      description: "可选：应用版本、浏览器、设备、语言、界面及合成数据截图。 / Optional host version, browser, device, language, surface and synthetic screenshots."
+  - type: checkboxes
+    id: public
+    attributes:
+      label: "公开提交确认 / Public reporting"
+      options:
+        - label: "不涉及敏感安全事件，未包含真实邮件、凭据或个人信息。 / No sensitive security issue, real mail, credentials or personal data."
+          required: true
+        - label: "理解此表单不会自动下架或撤销任何版本。 / I understand this report does not automatically remove or revoke a version."
+          required: true

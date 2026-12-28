@@ -1,0 +1,70 @@
+name: "更新已收录主题 / Update a theme"
+description: "为已收录主题提交新的独立版本。 / Propose a new version of a listed theme."
+title: "[Update] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读[投稿指南](https://github.com/LanQin996/LanQin-Email-Themes/blob/main/CONTRIBUTING.md)。这是公开表单，不要粘贴私钥、令牌、邮件或漏洞细节。市场维护者受理后在 PR 请求人工审核，**不会自动批准**。
+        Read the submission guide. This is public. No secrets, real mail or security disclosures. A maintainer requests human review on a PR; approval is never automatic.
+  - type: input
+    id: theme
+    attributes:
+      label: "主题 ID 与新版本 / Theme ID and proposed version"
+      placeholder: "desk 1.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: previous
+    attributes:
+      label: "已收录版本与差异 / Listed version and changes"
+      description: "旧版本、旧内容 ID、源码对比链接、变更说明及兼容性。 / Previous version, content ID, source comparison, changes and compatibility."
+    validations:
+      required: true
+  - type: textarea
+    id: continuity
+    attributes:
+      label: "维护权及签名密钥 / Ownership and signing key"
+      description: "作者、仓库、公钥是否变化？如有，请给出独立移交证明；疑似泄露请私下报告。 / Describe any author, repo or key changes and independent proof, or state unchanged. Report compromise privately."
+    validations:
+      required: true
+  - type: textarea
+    id: release
+    attributes:
+      label: "源码与发布资源 / Source and release assets"
+      description: "源码提交链接、许可证、Release、签名 ZIP、.pub 链接及独立核验公钥的方式。 / Link the source commit, license, release, signed ZIP, .pub and independent key verification."
+    validations:
+      required: true
+  - type: textarea
+    id: manifest
+    attributes:
+      label: "完整清单 / Complete manifest.json"
+      description: "粘贴上传 ZIP 后导出的单个社区条目，勿粘贴私钥或整个索引。 / Paste one community entry exported after upload, not a private key or a full index."
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: "可复现构建与数据使用 / Reproducible build and data use"
+      description: "列出工具版本、锁文件、构建步骤、依赖、素材授权、外部请求和存储。 / Document tools, lockfile, steps, dependencies, asset licenses, network and storage."
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: "测试证据 / Test evidence"
+      description: "提供应用和 SDK 版本、模拟或真实测试环境、各支持面、三语、深浅色、桌面和移动截图、升级共存、安装及回退结果、未测范围。 / Include host and SDK versions, mocks vs integration, surfaces, languages, modes, desktop and mobile screenshots, upgrade, coexistence, install, rollback and gaps."
+    validations:
+      required: true
+  - type: checkboxes
+    id: attest
+    attributes:
+      label: "投稿确认 / Confirmations"
+      options:
+        - label: "有权提交该主题，附件与所列源码一致。 / I have permission to submit and the build matches the listed source."
+          required: true
+        - label: "不会替换已审核附件，后续版本重新投稿。 / I will not replace reviewed assets and will resubmit updates."
+          required: true
+        - label: "仅使用合成数据，不含私钥或敏感信息。 / Synthetic data only; no private keys or sensitive information."
+          required: true

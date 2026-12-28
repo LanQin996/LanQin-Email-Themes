@@ -1,0 +1,35 @@
+name: Validate catalog
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Public fetch only. Never checkout the PR or run its tests, tooling or dependencies.
+      - name: Check out the trusted base and fetch candidate objects
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git checkout --detach "$BASE"
+          git fetch --no-tags --depth=1 origin "refs/pull/$PR_NUMBER/merge"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test trusted verifier
+        run: node --test test/market.test.mjs
+      - name: Validate Git blobs and public Release assets
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/market.mjs validate --base "$BASE" --candidate "$GITHUB_SHA"

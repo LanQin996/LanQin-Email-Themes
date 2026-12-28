@@ -1,0 +1,131 @@
+name: Publish reviewed catalog
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_commit:
+        description: Full reviewed main commit SHA
+        required: true
+        type: string
+      bootstrap:
+        description: First publication only (no prior market tags or stable release)
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: publish-market
+  cancel-in-progress: false
+
+env:
+  LANQIN_THEME_CATALOG_PUBLIC_KEY: ${{ vars.LANQIN_THEME_CATALOG_PUBLIC_KEY }}
+
+jobs:
+  prepare:
+    if: github.repository == 'LanQin996/LanQin-Email-Themes' && github.ref == 'refs/heads/main' && inputs.reviewed_commit == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      sequence: ${{ steps.build.outputs.sequence }}
+      sha256: ${{ steps.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Require the reviewed main tip
+        run: |
+          tip=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          test "$tip" = "$GITHUB_SHA"
+      - run: node --test test/market.test.mjs
+      - name: Verify previous signed publication and all active packages
+        id: build
+        env:
+          MARKET_READ_TOKEN: ${{ github.token }}
+          BOOTSTRAP: ${{ inputs.bootstrap }}
+        run: |
+          test -n "$LANQIN_THEME_CATALOG_PUBLIC_KEY"
+          args=()
+          if [[ "$BOOTSTRAP" == true ]]; then args+=(--bootstrap); fi
+          node scripts/market.mjs build --release "${args[@]}"
+
+  sign:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Configure required independent reviewers, prevent self-review, main only.
+    environment: market-signing
+    permissions:
+      contents: read
+    outputs:
+      signature: ${{ steps.sign.outputs.signature }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Require the reviewed main tip
+        run: |
+          tip=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          test "$tip" = "$GITHUB_SHA"
+      - name: Reconstruct and sign approved bytes only
+        id: sign
+        env:
+          LANQIN_THEME_CATALOG_PRIVATE_KEY: ${{ secrets.LANQIN_THEME_CATALOG_PRIVATE_KEY }}
+          SEQUENCE: ${{ needs.prepare.outputs.sequence }}
+          EXPECTED: ${{ needs.prepare.outputs.sha256 }}
+        run: node scripts/market.mjs sign --sequence "$SEQUENCE" --expected "$EXPECTED"
+
+  publish:
+    needs: [prepare, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      SEQUENCE: ${{ needs.prepare.outputs.sequence }}
+      EXPECTED: ${{ needs.prepare.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Require the reviewed main tip
+        run: |
+          tip=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          test "$tip" = "$GITHUB_SHA"
+      - name: Reconstruct and verify signed assets
+        env:
+          MARKET_SIGNATURE: ${{ needs.sign.outputs.signature }}
+        run: node scripts/market.mjs restore --sequence "$SEQUENCE" --expected "$EXPECTED"
+      - name: Create a new stable release without overwriting assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="market-$SEQUENCE"
+          refs=$(git ls-remote --refs origin 'refs/tags/market-*')
+          while read -r sha ref; do
+            [[ -z "$ref" ]] && continue
+            [[ "$ref" =~ ^refs/tags/market-([1-9][0-9]{0,15})$ ]]
+            (( BASH_REMATCH[1] < SEQUENCE ))
+          done <<< "$refs"
+          gh release create "$tag" dist/index.json dist/index.sig --target "$GITHUB_SHA" \
+            --latest --title "Theme catalog $SEQUENCE" --notes "Reviewed commit $GITHUB_SHA · SHA-256 $EXPECTED"
+      - name: Verify publicly downloadable latest release
+        run: |
+          for attempt in 1 2 3 4; do
+            if node scripts/market.mjs published --sequence "$SEQUENCE" --expected "$EXPECTED"; then exit 0; fi
+            sleep 10
+          done
+          exit 1

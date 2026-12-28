@@ -1,0 +1,24 @@
+{
+  "id": "zip-53c4f722442a2ad76715a8c81f9e373598566e21",
+  "themeId": "grove",
+  "name": {
+    "zh-CN": "青屿",
+    "zh-TW": "青嶼",
+    "en": "Grove"
+  },
+  "version": "1.0.0",
+  "surfaces": [
+    "front"
+  ],
+  "author": "LanQin996",
+  "repo": "LanQin996/LanQin-Email",
+  "tag": "v1.6.0",
+  "assetId": 0,
+  "sha256": "ed0f2962b743440267ad224aec1069c9acecb51cf407a116c9364934473a53b2",
+  "publicKey": "MCowBQYDK2VwAyEAL5uTBpfn2vO8yFuZ57Egz/Hf6OQRqGeXf33RFtm1ky4=",
+  "license": "GPL-3.0-only",
+  "minSdk": "1.0.0",
+  "sourceCommit": "1d60eb47e20aac8a8238124dbda6332ec0b67cc8",
+  "changelog": "Initial release of Grove for mail.",
+  "source": "official"
+}
